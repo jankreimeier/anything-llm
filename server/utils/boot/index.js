@@ -31,21 +31,24 @@ function bootSSL(app, port = 3001) {
     const credentials = { key: privateKey, cert: certificate };
     const server = https.createServer(credentials, app);
 
-    server
-      .listen(port, async () => {
-        await configureSqlite(); // first, so background jobs and workers open the database in WAL mode
-        await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
-        await markOnboarded();
-        await setupTelemetry();
-        new CommunicationKey(true);
-        new EncryptionManager();
-        new BackgroundService().boot();
-        await eagerLoadContextWindows();
-        await PushNotifications.setupPushNotificationService();
-        await TelegramBotService.bootIfActive();
-        console.log(`Primary server in HTTPS mode listening on port ${port}`);
-      })
-      .on("error", catchSigTerms);
+    // Set the journal mode before the server accepts requests: switching to WAL
+    // needs an exclusive lock, which an early request could hold.
+    configureSqlite().finally(() =>
+      server
+        .listen(port, async () => {
+          await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
+          await markOnboarded();
+          await setupTelemetry();
+          new CommunicationKey(true);
+          new EncryptionManager();
+          new BackgroundService().boot();
+          await eagerLoadContextWindows();
+          await PushNotifications.setupPushNotificationService();
+          await TelegramBotService.bootIfActive();
+          console.log(`Primary server in HTTPS mode listening on port ${port}`);
+        })
+        .on("error", catchSigTerms)
+    );
 
     require("@mintplex-labs/express-ws").default(app, server);
     return { app, server };
@@ -66,21 +69,24 @@ function bootSSL(app, port = 3001) {
 function bootHTTP(app, port = 3001) {
   if (!app) throw new Error('No "app" defined - crashing!');
 
-  app
-    .listen(port, async () => {
-      await configureSqlite(); // first, so background jobs and workers open the database in WAL mode
-      await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
-      await markOnboarded();
-      await setupTelemetry();
-      new CommunicationKey(true);
-      new EncryptionManager();
-      new BackgroundService().boot();
-      await eagerLoadContextWindows();
-      await PushNotifications.setupPushNotificationService();
-      await TelegramBotService.bootIfActive();
-      console.log(`Primary server in HTTP mode listening on port ${port}`);
-    })
-    .on("error", catchSigTerms);
+  // Set the journal mode before the server accepts requests: switching to WAL
+  // needs an exclusive lock, which an early request could hold.
+  configureSqlite().finally(() =>
+    app
+      .listen(port, async () => {
+        await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
+        await markOnboarded();
+        await setupTelemetry();
+        new CommunicationKey(true);
+        new EncryptionManager();
+        new BackgroundService().boot();
+        await eagerLoadContextWindows();
+        await PushNotifications.setupPushNotificationService();
+        await TelegramBotService.bootIfActive();
+        console.log(`Primary server in HTTP mode listening on port ${port}`);
+      })
+      .on("error", catchSigTerms)
+  );
 
   return { app, server: null };
 }

@@ -2,6 +2,8 @@
 **/server/storage/documents/**
 **/server/storage/vector-cache/**
 **/server/storage/*.db
+**/server/storage/*.db-wal
+**/server/storage/*.db-shm
 **/server/storage/lancedb
 **/collector/hotdir/**
 **/collector/outputs/**

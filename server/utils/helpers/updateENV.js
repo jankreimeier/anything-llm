@@ -1702,6 +1702,9 @@ function dumpENV() {
     // Deny-by-default for embed widgets that have no allowlist configured
     "EMBED_REQUIRE_ALLOWLIST",
 
+    // Opt-in SQLite WAL journal mode
+    "ENABLE_SQLITE_WAL",
+
     // Allow setting a custom timeout for tool call approval prompts
     "TOOL_CALL_APPROVAL_TIMEOUT_MS",
 

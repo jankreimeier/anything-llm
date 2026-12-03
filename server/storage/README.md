@@ -6,7 +6,7 @@ This folder should contain the following folders.
 `documents`
 `lancedb` (if using lancedb)
 `vector-cache`
-and a file named exactly `anythingllm.db`
+and a file named exactly `anythingllm.db` (with `ENABLE_SQLITE_WAL="true"` also `anythingllm.db-wal` and `anythingllm.db-shm`, which belong to it: back them up and move them together)
 
 
 ### Common issues
